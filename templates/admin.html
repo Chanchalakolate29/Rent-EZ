@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard - Rent-EZ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background-color: #40513B;
+            color: white;
+            padding: 20px 40px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        h1 { margin: 0; font-size: 24px; }
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        h2 { margin-top: 0; color: #40513B; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 20px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            text-align: left;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f8f9fa;
+            color: #666;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        .stock-tag {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .stock-low { background: #fff3e0; color: #e65100; }
+        .stock-ok { background: #e8f5e9; color: #2e7d32; }
+        .btn {
+            background: #fff;
+            color: #40513B;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Rent-EZ Admin Dashboard</h1>
+            <a href="{{ url_for('home') }}" class="btn">Back to Website</a>
+        </header>
+
+        <div class="section">
+            <h2>Inventory Status</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Price (Rs)</th>
+                        <th>Remaining</th>
+                        <th>Rented</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in stock %}
+                    <tr>
+                        <td>{{ item.product_name }}</td>
+                        <td>{{ item.price }}</td>
+                        <td>{{ item.quantity_remaining }}</td>
+                        <td>{{ item.quantity_rented or 0 }}</td>
+                        <td>
+                            {% if item.quantity_remaining > 2 %}
+                                <span class="stock-tag stock-ok">In Stock</span>
+                            {% else %}
+                                <span class="stock-tag stock-low">Low Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section">
+            <h2>Global Rental History</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Customer</th>
+                        <th>Product</th>
+                        <th>Days</th>
+                        <th>Total Paid</th>
+                        <th>Contact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rental in rentals %}
+                    <tr>
+                        <td>{{ rental.order_date }}</td>
+                        <td>{{ rental.cust_name }}</td>
+                        <td>{{ rental.product_name }}</td>
+                        <td>{{ rental.Rental_period }}</td>
+                        <td>₹{{ rental.total_amount }}</td>
+                        <td>{{ rental.cust_email }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

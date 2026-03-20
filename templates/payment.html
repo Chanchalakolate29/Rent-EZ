@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Payment Form</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #40513B;
+      font-family: 'Yeseva One';
+    }
+
+    .payment-form {
+      background-color: #DAE2B6;
+      margin: 20px auto;
+      max-width: 500px;
+      padding: 20px;
+      border: 1px solid #ccc;
+    }
+
+    .payment-form label {
+      display: block;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .payment-form label.checkbox-label {
+      display: inline-block;
+      margin-bottom: 10px;
+      font-weight: normal;
+    }
+
+    .payment-form input[type="text"],
+    .payment-form input[type="email"],
+    .payment-form input[type="tel"],
+    .payment-form input[type="number"],
+    .payment-form select,
+    .payment-form input[type="date"] {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 16px;
+    }
+
+    .payment-form input[type="submit"] {
+      background-color: #40513B;
+      color: #fff;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      display: block;
+      margin: 20px auto;
+    }
+
+    .payment-form input[type="submit"]:hover {
+      background-color: #9DC08B;
+    }
+
+    .payment-form input[type="submit"]:active {
+      background-color: #9DC08B;
+      transform: translateY(1px);
+    }
+
+    .line-separator {
+      border-top: 1px solid #ccc;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+  </style>
+  <script>
+    // Define pickup addresses data
+    var pickupAddressesData = {
+      'Jalgaon': ['XYZ Agro Services, Shivaji Nagar, Behind Agricultural University, Jalgaon, 425201', 
+
+                    'Green Harvest Point, Adjacent to Grape Vineyards, Near Rameshwar Farm, Jalgaon, 425001',
+
+                    'Farm Fresh Hub, Close to Mango Orchards, Daulat Nagar, Jalgaon, 415211',
+
+                    'Agri-Mart Collection Center, Near Bhusawal-Jalgaon Highway, Khandesh Nagar, Jalgaon, 425001'
+                  ],
+
+      'Bhusawal': ['Green Valley Agro Point, Near Sugarcane Plantations, Kisan Nagar, Bhusawal, 425201',
+
+                    'Harvest Hub, Adjacent to Paddy Fields, Shrirampur Road, Bhusawal, 425201',
+
+                    'Farm Fresh Collection Center, Close to Vegetable Gardens, Gandhi Nagar, Bhusawal, 425201',
+
+                    'Agri-Mart Pickup Point, Opposite to Wheat Fields, Jalgaon Road, Bhusawal, 425201'
+                  ],
+
+      'Yawal': ['Green Acres Agro Pickup, Near Rice Paddies, Bhusawal Road, Yawal, 425301',
+
+                  'Harvest Haven, Adjacent to Mango Groves, Amoda Road, Yawal, 425301',
+
+                  'Farm Fresh Collection Point, Close to Sugarcane Fields, Gandhi Nagar, Yawal, 425301',
+
+                  'Agri-Mart Hub, Opposite to Wheat Farms, Shivaji Nagar, Yawal, 425301'
+                ],
+
+      'Raver': ['Green Harvest Point, Near Rice Paddies, Gopalpur, Raver, 425508',
+
+                  'Agri-Mart Collection Center, Adjacent to Mango Orchards, Raver-Dhule Highway, Raver, 425508',
+
+                  'Farm Fresh Hub, Close to Sugarcane Fields, Laxmi Nagar, Raver, 425508',
+
+                  'Harvest Hub, Opposite to Wheat Fields, Shivaji Chowk, Raver, 425508'
+                ],
+
+      'Muktainagar': ['Evergreen Agri Hub, Near Rice Fields, Sai Nagar, Muktainagar, 425306',
+
+                        'Blossom Harvest Point, Adjacent to Mango Orchards, Gandhi Chowk, Muktainagar, 425306',
+
+                        'Fresh Farms Collection Center, Close to Sugarcane Plantations, Kisan Nagar, Muktainagar, 425306',
+
+                        'Golden Fields Pickup Depot, Opposite to Wheat Fields, Jalgaon Road, Muktainagar, 425306'
+                      ]
+    };
+  
+    function populatePickupAddresses() {
+      var location = document.getElementById('location');
+      var pickupAddressesSelect = document.getElementById('pickup-addresses');
+  
+      // Clear previous options
+      pickupAddressesSelect.innerHTML = '<option value="">Select Pickup Address</option>';
+  
+      // Populate pickup addresses based on the selected district
+      if (location && pickupAddressesData[location.value]) {
+        pickupAddressesData[location.value].forEach(function(address) {
+          var option = document.createElement('option');
+          option.value = address;
+          option.textContent = address;
+          pickupAddressesSelect.appendChild(option);
+        });
+      }
+    }
+  
+    function toggleAddressSection() {
+      var deliveryOption = document.getElementById('delivery-option').value;
+      var addressSectionPickup = document.getElementById('address-section-pickup');
+      var addressSectionDelivery = document.getElementById('address-section-delivery');
+      var deliveryNote = document.getElementById('delivery-note');
+
+      if (deliveryOption === 'Delivery') {
+        addressSectionDelivery.style.display = 'block';
+        addressSectionPickup.style.display = 'none';
+        if (deliveryNote) {
+          deliveryNote.style.display = 'block'; // Show the delivery note
+        }
+        // Enable the address fields
+        document.getElementById('street-address-1').disabled = false;
+        document.getElementById('street-address-2').disabled = false;
+        document.getElementById('city').disabled = false;
+        document.getElementById('zip-code').disabled = false;
+      } else if (deliveryOption === 'Pickup') {
+        addressSectionPickup.style.display = 'block';
+        addressSectionDelivery.style.display = 'none';
+        if (deliveryNote) {
+          deliveryNote.style.display = 'none'; // Hide the delivery note
+        }
+        // Populate pickup addresses when switching to pickup option
+        populatePickupAddresses();
+        // Disable the address fields for delivery
+        document.getElementById('street-address-1').disabled = true;
+        document.getElementById('street-address-2').disabled = true;
+        document.getElementById('city').disabled = true;
+        document.getElementById('zip-code').disabled = true;
+      } else {
+        addressSectionPickup.style.display = 'none';
+        addressSectionDelivery.style.display = 'none';
+        if (deliveryNote) {
+          deliveryNote.style.display = 'none'; // Hide the delivery note
+        }
+      }
+    }
+
+  </script>
+  
+</head>
+
+<body>
+<div class="payment-form">
+  <div id="error-message">
+    {% if error %}
+    <p>{{ error }}</p>
+    {% endif %}
+  </div>
+  <form action="{{ url_for('payment') }}" method="post">
+    <h2>Payment Form</h2>
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" placeholder="Name" required>
+
+    <label for="email">Email</label>
+    <input type="email" id="email" name="email" placeholder="Email ID" required>
+
+    <label for="contact">Contact</label>
+    <input type="tel" id="contact" name="contact" placeholder="Contact Number" maxlength="10" minlength="10" required>
+
+    <label for="cardnumber">Card Number</label>
+    <input type="tel" id="cardnumber" name="cardnumber" placeholder="xxxx xxxx xxxx xxxx" maxlength="16" minlength="16" required>
+
+    <label for="expiration">Expiration Date</label>
+    <input type="month" id="expiration-date" name="expiration" required>
+
+    <label for="cvv">CVV</label>
+    <input type="tel" id="cvv" name="cvv" placeholder="CVV" maxlength="3" minlength="3" required>
+
+    <label for="product">Product</label>
+    <select id="product" name="product">
+      <option>Select Product</option>
+      <option value="Seeder">Seeder</option>
+      <option value="Tractor">Tractor</option>
+      <option value="Land Leveler">Land Leveler</option>
+      <option value="Hand Sprayer">Hand Sprayer</option>
+      <option value="Sprayer (Petrol)">Sprayer (Petrol)</option>
+      <option value="Winnower">Winnower</option>
+    </select>
+
+    <label for="location">Location</label>
+    <select id="location" name="location">
+      <option value="">Select location</option>
+      <option value="Jalgaon">Jalgaon</option>
+      <option value="Bhusawal">Bhusawal</option>
+      <option value="Yawal">Yawal</option>
+      <option value="Raver">Raver</option>
+      <option value="Muktainagar">Muktainagar</option>
+    </select>
+
+    <label for="delivery-option">Pickup/Delivery Option</label>
+    <select id="delivery-option" name="delivery-option" onchange="toggleAddressSection()">
+      <option value="">Select Pickup/Delivery</option>
+      <option value="Pickup">Pickup</option>
+      <option value="Delivery">Delivery</option>
+    </select>
+
+    <div id="delivery-note" style="display: none;">
+      <p><strong>Shipping Charges Policy:</strong><br>
+      <br>
+      Standard Shipping Charges:<br>
+      A fixed shipping charge of Rs. 75 (for Tractor Rs. 295) will be applied for deliveries within a 10-mile radius of our location.<br>
+      <br>
+      Additional Charges:<br>
+      For delivery addresses beyond the 10-mile radius, additional charges will be applicable at Rs. 25 per miles. These charges will be added after the products are Delivered.</p>
+    </div>
+    
+    
+    <div id="address-section-pickup" style="display: none;">
+      <label for="pickup-addresses">Pickup Address</label>
+      <select id="pickup-addresses" name="pickup-addresses">
+      </select>
+    </div>
+
+    <div id="address-section-delivery" style="display: none;">
+      <label for="street-address-1">Street Address 1</label>
+      <input type="text" id="street-address-1" name="street-address-1" placeholder="Street Address 1" required disabled>
+    
+      <label for="street-address-2">Street Address 2</label>
+      <input type="text" id="street-address-2" name="street-address-2" placeholder="Street Address 2" disabled>
+    
+      <label for="city">City</label>
+      <input type="text" id="city" name="city" placeholder="City" required disabled>
+    
+      <label for="zip-code">ZIP Code</label>
+      <input type="text" id="zip-code" name="zip-code" placeholder="ZIP Code" required disabled>
+    </div>
+    
+
+    <label for="startdate">Rental Start Date</label>
+    <input type="date" id="startdate" name="startdate" required>
+
+    <label for="enddate">Rental End Date</label>
+    <input type="date" id="enddate" name="enddate" required>
+
+    <div class="line-separator"></div>
+
+    <label for="agree-checkbox" class="checkbox-label"><input type="checkbox" id="agree-checkbox" required>I agree to the <a href="{{ url_for('terms_condition') }}">Terms and Conditions</a></label>
+
+    <input type="submit" value="Payment">
+  </form>
+</div>
+</body>
+</html>
